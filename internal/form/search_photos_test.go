@@ -145,6 +145,17 @@ func TestParseQueryString(t *testing.T) {
 		assert.Equal(t, time.Date(2018, 01, 15, 0, 0, 0, 0, time.UTC), form.After)
 		assert.Equal(t, 33.45343166666667, form.Lng)
 	})
+	t.Run("Memories", func(t *testing.T) {
+		form := &SearchPhotos{Query: "memories:true"}
+
+		err := form.ParseQueryString()
+
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		assert.True(t, form.Memories)
+	})
 	t.Run("ValidQueryWithFilter", func(t *testing.T) {
 		form := &SearchPhotos{Query: "label:cat title:\"fooBar baz\"", Filter: "label:dog"}
 

@@ -80,6 +80,7 @@ type SearchPhotos struct {
 	Year        string    `form:"year" example:"year:1990|2003" notes:"Years, separated by |"`                                                                                           // Moments
 	Month       string    `form:"month" example:"month:7|10" notes:"Months from 1-12, separated by |"`                                                                                   // Moments
 	Day         string    `form:"day" example:"day:3|13" notes:"Days 1-31, separated by |"`                                                                                              // Moments
+	Memories    bool      `form:"memories" example:"memories:true" notes:"Finds pictures taken on today's month and day in previous years"`                                              // Moments
 	Face        string    `form:"face" example:"face:PN6QO5INYTUSAATOFL43LL2ABAV5ACZG" notes:"Find pictures with a specific face ID, you can also specify yes, no, new, or a face type"` // UIDs
 	Faces       string    `form:"faces" example:"faces:yes faces:3" notes:"Minimum number of detected faces (yes means 1)"`                                                              // Find or exclude faces if detected.
 	Person      string    `form:"person" example:"person:\"Jane Doe & John Doe\"" notes:"Subject names, will be matched exactly and can be combined using & or |"`                       // Alias for Subject
@@ -180,7 +181,7 @@ func (f *SearchPhotos) SerializeAll() string {
 
 // FindUidOnly checks if search filters other than UID may be skipped to improve performance.
 func (f *SearchPhotos) FindUidOnly() bool {
-	return f.UID != "" && f.Query == "" && f.Scope == "" && f.Filter == "" && f.Album == "" && f.Albums == ""
+	return f.UID != "" && f.Query == "" && f.Scope == "" && f.Filter == "" && f.Album == "" && f.Albums == "" && !f.Memories
 }
 
 // NewSearchPhotos creates a SearchPhotos form with the provided query.

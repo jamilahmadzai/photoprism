@@ -32,6 +32,8 @@ var PhotosColsAll = SelectString(Photo{}, []string{"*"})
 // PhotosColsView contains the result column names necessary for the photo viewer.
 var PhotosColsView = SelectString(Photo{}, SelectCols(GeoResult{}, []string{"*"}))
 
+var searchTime = time.Now
+
 // Photos finds PhotoResults based on the search form without checking rights or permissions.
 func Photos(frm form.SearchPhotos) (results PhotoResults, count int, err error) {
 	return searchPhotos(frm, nil, PhotosColsAll)
@@ -550,6 +552,14 @@ func searchPhotos(frm form.SearchPhotos, sess *entity.Session, resultCols string
 	if frm.Day != "" {
 		w, v := AnyInt("photos.photo_day", frm.Day, txt.Or, entity.UnknownDay, txt.DayMax)
 		s = s.Where(w, v...)
+	}
+
+	// Filter by today's month and day in previous years.
+	if frm.Memories {
+		today := searchTime().Local()
+
+		s = s.Where("photos.photo_year > ? AND photos.photo_year < ?", entity.UnknownYear, today.Year())
+		s = s.Where("photos.photo_month = ? AND photos.photo_day = ?", int(today.Month()), today.Day())
 	}
 
 	// Filter by Resolution in Megapixels (MP).
